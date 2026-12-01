@@ -126,6 +126,26 @@ describe Thor::Actions::InjectIntoFile do
       expect(File.read(file)).to eq("__start__\nREADME\nmore content\n__end__\n")
     end
 
+    it "inserts content with backslashes as is" do
+      data = 'a \0 \1 \\\\ \w' + "\n"
+
+      invoke! "doc/README", data, after: "__start__\n"
+      expect(File.read(file)).to eq("__start__\n#{data}README\n__end__\n")
+
+      invoke! "doc/README", data, after: "__start__\n"
+      expect(File.read(file)).to eq("__start__\n#{data}README\n__end__\n")
+
+      revoke! "doc/README", data, after: "__start__\n"
+      expect(File.read(file)).to eq("__start__\nREADME\n__end__\n")
+    end
+
+    it "inserts content with backslashes as is using before" do
+      data = 'a \0 \1 \\\\ \w' + "\n"
+
+      invoke! "doc/README", data, before: "__end__"
+      expect(File.read(file)).to eq("__start__\nREADME\n#{data}__end__\n")
+    end
+
     it "does not attempt to change the file if it doesn't exist - instead raises Thor::Error" do
       expect do
         invoke! "idontexist", before: "something" do
