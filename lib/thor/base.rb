@@ -322,7 +322,10 @@ class Thor
       # :required:: -- If the argument is required or not.
       # :default::  -- Default value for this argument.
       # :group::    -- The group for this options. Use by class options to output options in different levels.
-      # :aliases::  -- Aliases for this option. <b>Note:</b> Thor follows a convention of one-dash-one-letter options. Thus aliases like "-something" wouldn't be parsed; use either "\--something" or "-s" instead.
+      # :aliases::  -- Use one dash for a single-letter alias (e.g. "-e") or two dashes
+      #                for a longer alias (e.g. "\--example"). Choose aliases that are
+      #                free in your command. Classes that call +add_runtime_options!+
+      #                use "-f" for force, "-p" for pretend, "-q" for quiet, and "-s" for skip.
       # :type::     -- The type of the argument, can be :string, :hash, :array, :numeric or :boolean.
       # :banner::   -- String to show on usage notes.
       # :hide::     -- If you want to hide this option from the help.
