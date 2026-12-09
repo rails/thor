@@ -2,6 +2,8 @@ class Thor
   class Command < Struct.new(:name, :description, :long_description, :wrap_long_description, :usage, :options, :options_relation, :ancestor_name, :requirements)
     FILE_REGEXP = /^#{Regexp.escape(File.dirname(__FILE__))}/
 
+    attr_accessor :registered_group # :nodoc:
+
     def initialize(name, description, long_description, wrap_long_description, usage, options = nil, options_relation = nil, requirements = nil)
       super(name.to_s, description, long_description, wrap_long_description, usage, options || {}, options_relation || {}, nil, requirements || [])
     end
@@ -11,6 +13,18 @@ class Thor
       self.options = other.options.dup if other.options
       self.options_relation = other.options_relation.dup if other.options_relation
       self.requirements = other.requirements.dup if other.requirements
+    end
+
+    def options_for_help(parent_options) #:nodoc:
+      groups = {nil => options.values}
+      return groups unless registered_group
+
+      declared_options = parent_options.merge(options).transform_keys(&:to_s)
+      registered_group.class_options.each_value do |option|
+        next if declared_options.key?(option.name)
+        (groups[option.group] ||= []) << option
+      end
+      groups
     end
 
     def hidden?
