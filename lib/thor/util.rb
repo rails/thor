@@ -73,9 +73,10 @@ class Thor
       #
       def thor_classes_in(klass)
         stringfied_constants = klass.constants.map(&:to_s)
+        prefix = "#{klass.name}::"
         Thor::Base.subclasses.select do |subclass|
-          next unless subclass.name
-          stringfied_constants.include?(subclass.name.gsub("#{klass.name}::", ""))
+          next unless subclass.name&.start_with?(prefix)
+          stringfied_constants.include?(subclass.name.delete_prefix(prefix))
         end
       end
 
