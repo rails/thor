@@ -81,10 +81,13 @@ class Thor
       end
 
       def invoke!
+        # Escape backslashes so gsub! does not read them as backreferences.
+        escaped = replacement.gsub("\\") { "\\\\" }
+
         content = if @behavior == :after
-          '\0' + replacement
+          '\0' + escaped
         else
-          replacement + '\0'
+          escaped + '\0'
         end
 
         if exists?

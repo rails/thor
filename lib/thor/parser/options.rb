@@ -38,9 +38,11 @@ class Thor
       super(options)
 
       # Add defaults
+      option_lookup = Thor::CoreExt::HashWithIndifferentAccess.new(hash_options)
+
       defaults.each do |key, value|
         @assigns[key.to_s] = value
-        @non_assigned_required.delete(hash_options[key])
+        @non_assigned_required.delete(option_lookup[key])
       end
 
       @shorts = {}
@@ -134,7 +136,7 @@ class Thor
 
       check_requirement! unless @disable_required_check
       check_exclusive!
-      check_at_least_one!
+      check_at_least_one! unless @disable_required_check
 
       assigns = Thor::CoreExt::HashWithIndifferentAccess.new(@assigns)
       assigns.freeze
