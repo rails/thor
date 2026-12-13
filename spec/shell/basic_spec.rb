@@ -378,6 +378,13 @@ TABLE
 TABLE
     end
 
+    it "accounts for indentation when truncating so lines fit the given width" do
+      table = [["foobarbazfoobarbaz"]]
+      content = capture(:stdout) { shell.print_table(table, indent: 10, truncate: 20) }
+      content.each_line { |line| expect(line.chomp.length).to be <= 20 }
+      expect(content).to eq("          foobarb...\n")
+    end
+
     it "honors the colwidth option" do
       content = capture(:stdout) { shell.print_table(@table, colwidth: 10) }
       expect(content).to eq(<<-TABLE)
