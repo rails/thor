@@ -71,6 +71,7 @@ class Thor
 
       def replace(other_hash)
         super(other_hash)
+        transform_keys! { |key| convert_key(key) }
       end
 
       # Convert to a Hash with String keys.

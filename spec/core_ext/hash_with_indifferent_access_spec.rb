@@ -94,6 +94,14 @@ describe Thor::CoreExt::HashWithIndifferentAccess do
     expect(@hash).to eq("foo" => "bar", "baz" => "bee", "force" => true)
   end
 
+  it "normalizes symbol keys when replacing the contents" do
+    replacement = {:color => "blue", "size" => 2}
+    expect(@hash.replace(replacement)).to equal(@hash)
+    expect(@hash[:color]).to eq("blue")
+    expect(@hash["color"]).to eq("blue")
+    expect(@hash.to_hash).to eq("color" => "blue", "size" => 2)
+  end
+
   it "handles reverse_merge" do
     other = {:foo => "qux", "boo" => "bae"}
     new_hash = @hash.reverse_merge(other)
