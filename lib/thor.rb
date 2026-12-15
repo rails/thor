@@ -330,6 +330,7 @@ class Thor
       command = all_commands[meth]
       handle_no_command_error(meth) unless command
 
+      command = yield(command) if block_given?
       shell.say "Usage:"
       shell.say "  #{banner(command).split("\n").join("\n  ")}"
       shell.say
@@ -356,8 +357,8 @@ class Thor
     # ==== Parameters
     # shell<Thor::Shell>
     #
-    def help(shell, subcommand = false)
-      list = printable_commands(true, subcommand)
+    def help(shell, subcommand = false, &qualify)
+      list = printable_commands(true, subcommand, &qualify)
       Thor::Util.thor_classes_in(self).each do |klass|
         list += klass.printable_commands(false)
       end
@@ -381,6 +382,7 @@ class Thor
       (all ? all_commands : commands).map do |_, command|
         next if command.hidden?
         item = []
+        command = yield(command) if block_given?
         item << banner(command, false, subcommand)
         item << (command.description ? "# #{command.description.gsub(/\s+/m, ' ')}" : "")
         item
@@ -404,7 +406,8 @@ class Thor
 
       define_method(subcommand) do |*args|
         args, opts = Thor::Arguments.split(args)
-        invoke_args = [args, opts, {invoked_via_subcommand: true, class_options: options}]
+        path = @_subcommand_path + [subcommand]
+        invoke_args = [args, opts, {invoked_via_subcommand: true, class_options: options, subcommand_path: path}]
         invoke_args.unshift "help" if opts.delete("--help") || opts.delete("-h")
         invoke subcommand_class, *invoke_args
       end
@@ -751,12 +754,13 @@ class Thor
   def help(command = nil, subcommand = false)
     if command
       if self.class.subcommands.include? command
-        self.class.subcommand_classes[command].help(shell, true)
+        path = @_subcommand_path + [command]
+        self.class.subcommand_classes[command].help(shell, true, &qualify_subcommand(path))
       else
-        self.class.command_help(shell, command)
+        self.class.command_help(shell, command, &qualify_subcommand)
       end
     else
-      self.class.help(shell, subcommand)
+      self.class.help(shell, subcommand, &qualify_subcommand)
     end
   end
 
@@ -768,6 +772,18 @@ class Thor
   end
 
 private
+
+  def qualify_subcommand(path = @_subcommand_path)
+    return if path.size < 2
+
+    # A subcommand class can be shared by several parents.
+    prefix = path.join(" ")
+    proc do |command|
+      copy = command.dup
+      copy.ancestor_name = prefix
+      copy
+    end
+  end
 
   def build_command_tree(klass, indent)
     # Print current class name if it's not the root Thor class

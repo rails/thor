@@ -23,6 +23,7 @@ class Thor
     def initialize(args = [], options = {}, config = {}, &block) #:nodoc:
       @_invocations = config[:invocations] || Hash.new { |h, k| h[k] = [] }
       @_requirement_stack = config[:requirement_stack] || []
+      @_subcommand_path = config.delete(:subcommand_path) || []
       @_initializer = [args, options, config]
       super
     end
