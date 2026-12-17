@@ -129,6 +129,13 @@ describe Thor::Util do
       expect(Thor::Util.thor_classes_in(MyScript)).to eq([MyScript::AnotherScript])
       expect(Thor::Util.thor_classes_in(MyScript::AnotherScript)).to be_empty
     end
+
+    it "does not return top level classes named after constants inherited from Thor" do
+      command = Class.new(Thor)
+      allow(command).to receive(:name).and_return("Command")
+
+      expect(Thor::Util.thor_classes_in(MyScript)).to eq([MyScript::AnotherScript])
+    end
   end
 
   describe "#user_home" do
