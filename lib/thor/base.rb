@@ -573,10 +573,18 @@ class Thor
         end
       end
 
-      # Parses the command and options from the given args, instantiate the class
-      # and invoke the command. This method is used when the arguments must be parsed
-      # from an array. If you are inside Ruby and want to use a Thor class, you
-      # can simply initialize it:
+      # Parses the command and options from the given arguments, instantiates
+      # the class and invokes the command.
+      #
+      # Thor accepts a prefix when all matching visible command names and aliases
+      # refer to the same command. An exact match takes precedence. For example,
+      # given the commands +deploy+ and +delete+:
+      #
+      #   MyScript.start(["dep"]) # invokes deploy
+      #   MyScript.start(["de"])  # reports an ambiguous command
+      #
+      # To invoke a command from Ruby without parsing arguments, initialize
+      # the class directly:
       #
       #   script = MyScript.new(args, options, config)
       #   script.invoke(:command, first_arg, second_arg, third_arg)
