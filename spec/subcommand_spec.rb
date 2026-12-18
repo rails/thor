@@ -43,6 +43,37 @@ describe Thor do
     end
   end
 
+  context "nested subcommands" do
+    let(:settings) do
+      registrations = Class.new(Thor) do
+        desc "open", "Open registrations"
+        def open; end
+      end
+      settings = Class.new(Thor)
+      settings.register(registrations, "registrations", "registrations", "Manage registrations")
+      settings
+    end
+
+    let(:cli) do
+      root = Class.new(Thor)
+      root.register(settings, "settings", "settings", "Manage settings")
+      root
+    end
+
+    it "lists commands with the full subcommand path" do
+      output = capture(:stdout) { cli.start(%w(settings registrations help)) }
+      expect(output).to include("thor settings registrations open")
+      expect(capture(:stdout) { cli.start(%w(settings help registrations)) }).to eq(output)
+    end
+
+    it "includes only the invoked parents in command help" do
+      output = capture(:stdout) { cli.start(%w(settings registrations help open)) }
+      expect(output).to include("Usage:\n  thor settings registrations open")
+      standalone = capture(:stdout) { settings.start(%w(registrations help open)) }
+      expect(standalone).to include("Usage:\n  thor registrations open")
+    end
+  end
+
   context "subcommand with an arg" do
     module SubcommandTest1
       class Child1 < Thor
