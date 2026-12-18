@@ -245,6 +245,20 @@ class Thor
       # you cannot have a required argument after a non-required argument. If you
       # try it, an error is raised.
       #
+      # To pass flags as positional arguments, end option parsing with +--+.
+      # The command method can collect the remaining values with +*args+
+      # without declaring a class argument.
+      #
+      #   class Demo < Thor
+      #     desc "show [ARGS...]", "Print the arguments"
+      #     def show(*args)
+      #       p args
+      #     end
+      #   end
+      #
+      #   $ thor demo:show -- --verbose -q file.txt
+      #   ["--verbose", "-q", "file.txt"]
+      #
       # ==== Parameters
       # name<Symbol>:: The name of the argument.
       # options<Hash>:: Described below.
