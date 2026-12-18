@@ -34,9 +34,19 @@ class Thor
           proc { |text| PathCompletion.new(text).matches }
         elsif completion_options.any?
           proc do |text|
-            completion_options.select { |option| option.start_with?(text) }
+            # Readline replaces only the current word, but choices match the full input.
+            prefix = completion_prefix(text)
+            input = prefix + text
+            matches = completion_options.select { |option| option.start_with?(input) }
+            prefix.empty? ? matches : matches.map { |option| option.delete_prefix(prefix) }
           end
         end
+      end
+
+      def completion_prefix(text)
+        return "" unless ::Readline.respond_to?(:line_buffer) && ::Readline.respond_to?(:point)
+
+        ::Readline.line_buffer.to_s.byteslice(0, ::Readline.point).delete_suffix(text).lstrip
       end
 
       def completion_options

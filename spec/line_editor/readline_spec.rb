@@ -49,6 +49,30 @@ describe Thor::LineEditor::Readline do
       editor.readline
     end
 
+    it "completes only the current word of a limited choice using the input up to the cursor" do
+      allow(::Readline).to receive(:line_buffer).and_return("  São P extra")
+      allow(::Readline).to receive(:point).and_return("  São P".bytesize)
+      expect(::Readline).to receive(:readline)
+      expect(::Readline).to receive(:completion_proc=) do |proc|
+        expect(proc.call("P")).to eq ["Paulo"]
+      end
+
+      editor = Thor::LineEditor::Readline.new("City: ", limited_to: ["São Paulo", "São José", "Paris"])
+      editor.readline
+    end
+
+    it "offers the remaining words of matching choices after a space" do
+      allow(::Readline).to receive(:line_buffer).and_return("Cloud ")
+      allow(::Readline).to receive(:point).and_return("Cloud ".bytesize)
+      expect(::Readline).to receive(:readline)
+      expect(::Readline).to receive(:completion_proc=) do |proc|
+        expect(proc.call("")).to eq ["Identity", "Big Data"]
+      end
+
+      editor = Thor::LineEditor::Readline.new("API: ", limited_to: ["Cloud Identity", "Cloud Big Data", "Auto Scale"])
+      editor.readline
+    end
+
     it "provides path tab completion when given the path option" do
       expect(::Readline).to receive(:readline)
       expect(::Readline).to receive(:completion_proc=) do |proc|
