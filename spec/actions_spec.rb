@@ -134,6 +134,14 @@ describe Thor::Actions do
         end.to raise_error(Thor::Error, /Currently you have no source paths/)
       end
 
+      it "reports the source directories searched inside a subfolder" do
+        runner.inside("subfolder") do
+          expect { runner.find_in_source_paths("doc") }.to raise_error(Thor::Error) do |error|
+            expect(error.message).to include(File.join(source_root, "subfolder"))
+          end
+        end
+      end
+
       it "finds a template inside the source path" do
         expect(runner.find_in_source_paths("doc")).to eq(File.expand_path("doc", source_root))
         expect { runner.find_in_source_paths("README") }.to raise_error(Thor::Error, /Could not find "README" in any of your source paths./)
