@@ -150,7 +150,8 @@ class Thor
       message << if source_paths.empty?
                    "Currently you have no source paths."
                  else
-                   "Your current source paths are: \n#{source_paths.join("\n")}"
+                   paths = source_paths.map { |source| File.expand_path(File.join(source, relative_root)) }
+                   "Searched in:\n#{paths.join("\n")}"
                  end
 
       raise Error, message
@@ -160,6 +161,9 @@ class Thor
     # is given it's referenced from the current root. The full path is yielded
     # to the block you provide. The path is set back to the previous path when
     # the method exits.
+    #
+    # Relative template paths are looked up in the corresponding subfolder
+    # of each source path.
     #
     # Returns the value yielded by the block.
     #
