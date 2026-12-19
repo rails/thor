@@ -553,9 +553,15 @@ class Thor
       #
       #   namespace :my_scripts
       #
-      # You change how your commands are invoked:
+      # When the +thor+ executable loads the class, use its namespace to
+      # select its commands:
       #
-      #   thor my_scripts -h
+      #   thor my_scripts:deploy
+      #
+      # A standalone executable that calls +MyScript.start(ARGV)+ already
+      # selects the class. Pass the command name without the namespace:
+      #
+      #   ruby my_script.rb deploy
       #
       # Finally, if you change your namespace to default:
       #
