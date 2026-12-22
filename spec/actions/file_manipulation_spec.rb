@@ -545,6 +545,19 @@ describe Thor::Actions do
       it "logs status" do
         expect(action(:append_to_file, "doc/README", "END")).to eq("      append  doc/README\n")
       end
+
+      it "does not modify the given config hash" do
+        config = {verbose: false}
+        action :prepend_to_file, "doc/README", "START\n", config
+        action :append_to_file, "doc/README", "END\n", config
+        expect(config).to eq(verbose: false)
+        expect(File.binread(file)).to eq("START\n__start__\nREADME\n__end__\nEND\n")
+      end
+
+      it "accepts a frozen config hash" do
+        action :append_to_file, "doc/README", "END\n", {verbose: false}.freeze
+        expect(File.binread(file)).to eq("__start__\nREADME\n__end__\nEND\n")
+      end
     end
 
     describe "#prepend_to_file" do
