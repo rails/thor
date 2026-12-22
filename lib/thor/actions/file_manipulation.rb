@@ -168,7 +168,7 @@ class Thor
     #   end
     #
     def prepend_to_file(path, *args, &block)
-      config = args.last.is_a?(Hash) ? args.pop : {}
+      config = args.last.is_a?(Hash) ? args.pop.dup : {}
       config[:after] = /\A/
       insert_into_file(path, *(args << config), &block)
     end
@@ -190,7 +190,7 @@ class Thor
     #   end
     #
     def append_to_file(path, *args, &block)
-      config = args.last.is_a?(Hash) ? args.pop : {}
+      config = args.last.is_a?(Hash) ? args.pop.dup : {}
       config[:before] = /\z/
       insert_into_file(path, *(args << config), &block)
     end
@@ -214,7 +214,7 @@ class Thor
     #   end
     #
     def inject_into_class(path, klass, *args, &block)
-      config = args.last.is_a?(Hash) ? args.pop : {}
+      config = args.last.is_a?(Hash) ? args.pop.dup : {}
       config[:after] = /class #{klass}\n|class #{klass} .*\n/
       insert_into_file(path, *(args << config), &block)
     end
@@ -237,7 +237,7 @@ class Thor
     #   end
     #
     def inject_into_module(path, module_name, *args, &block)
-      config = args.last.is_a?(Hash) ? args.pop : {}
+      config = args.last.is_a?(Hash) ? args.pop.dup : {}
       config[:after] = /module #{module_name}\n|module #{module_name} .*\n/
       insert_into_file(path, *(args << config), &block)
     end

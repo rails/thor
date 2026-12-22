@@ -26,7 +26,7 @@ class Thor
     def insert_into_file!(destination, *args, &block)
       data = block_given? ? block : args.shift
 
-      config = args.shift || {}
+      config = (args.shift || {}).dup
       config[:after] = /\z/ unless config.key?(:before) || config.key?(:after)
       config = config.merge({error_on_no_change: true})
 
@@ -56,7 +56,7 @@ class Thor
     def insert_into_file(destination, *args, &block)
       data = block_given? ? block : args.shift
 
-      config = args.shift || {}
+      config = (args.shift || {}).dup
       config[:after] = /\z/ unless config.key?(:before) || config.key?(:after)
 
       action InjectIntoFile.new(self, destination, data, config)
