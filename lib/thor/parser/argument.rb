@@ -26,7 +26,7 @@ class Thor
 
     def print_default
       if @type == :array and @default.is_a?(Array)
-        @default.map(&:dump).join(" ")
+        @default.map { |value| value.to_s.dump }.join(" ")
       else
         @default
       end

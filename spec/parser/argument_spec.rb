@@ -58,6 +58,13 @@ describe Thor::Argument do
         default: ["one","two"]
       }).print_default).to eq('"one" "two"')
     end
+    it "prints arrays with non-string values" do
+      expect(argument(:foo, {
+        required: false,
+        type: :array,
+        default: [80, :json]
+      }).print_default).to eq('"80" "json"')
+    end
     it "prints arrays with a single string default as before" do
       expect(argument(:foo,    {
         required: false,
