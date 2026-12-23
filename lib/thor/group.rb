@@ -6,9 +6,19 @@ require_relative "base"
 # commands.
 class Thor::Group
   class << self
-    # The description for this Thor::Group. If none is provided, but a source root
-    # exists, tries to find the USAGE one folder above it, otherwise searches
-    # in the superclass.
+    # Sets the description shown by this group's +--help+. Unlike a Thor
+    # command, a group has one description rather than a separate +long_desc+.
+    # Use a multiline string to include more detail:
+    #
+    #   class Setup < Thor::Group
+    #     desc <<~TEXT
+    #       Set up the project.
+    #       Run this once before starting the server.
+    #     TEXT
+    #   end
+    #
+    # With no argument, returns the group's description, which is inherited
+    # from the superclass unless set here.
     #
     # ==== Parameters
     # description<String>:: The description for this Thor::Group.
