@@ -1,6 +1,10 @@
 #!/usr/bin/env ruby
 # -*- mode: ruby -*-
 
-require "thor/runner"
+if File.file?(File.expand_path("../lib/thor/runner.rb", __dir__))
+  require_relative "../lib/thor/runner"
+else
+  require "thor/runner"
+end
 $thor_runner = true
 Thor::Runner.start

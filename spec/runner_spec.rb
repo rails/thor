@@ -1,7 +1,43 @@
 require "helper"
+require "bundler"
+require "fileutils"
+require "open3"
+require "tmpdir"
+require "thor/version"
 require "thor/runner"
 
 describe Thor::Runner do
+  def run_standalone(executable, library, directory)
+    Bundler.with_unbundled_env do
+      Open3.capture2e(RbConfig.ruby, "-I", library, executable, "version", chdir: directory)
+    end
+  end
+
+  it "loads the runner next to the executable instead of another copy on the load path" do
+    Dir.mktmpdir do |dir|
+      Dir.mkdir(File.join(dir, "thor"))
+      File.write(File.join(dir, "thor", "runner.rb"), "abort 'loaded a different Thor'")
+
+      executable = File.expand_path("../bin/thor", __dir__)
+      output, status = run_standalone(executable, dir, dir)
+
+      expect(status).to be_success, output
+      expect(output.chomp).to eq("Thor #{Thor::VERSION}")
+    end
+  end
+
+  it "still loads Thor from the load path for a standalone copy of the executable" do
+    Dir.mktmpdir do |dir|
+      executable = File.join(dir, "thor")
+      FileUtils.cp(File.expand_path("../bin/thor", __dir__), executable)
+      lib = File.expand_path("../lib", __dir__)
+      output, status = run_standalone(executable, lib, dir)
+
+      expect(status).to be_success, output
+      expect(output.chomp).to eq("Thor #{Thor::VERSION}")
+    end
+  end
+
   def when_no_thorfiles_exist
     old_dir = Dir.pwd
     Dir.chdir ".."
