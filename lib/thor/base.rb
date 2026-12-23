@@ -667,7 +667,7 @@ class Thor
         return if options.empty?
 
         list = []
-        padding = options.map { |o| o.aliases_for_usage.size }.max.to_i
+        padding = options.map { |o| o.short_aliases_for_usage.size }.max.to_i
         options.each do |option|
           next if option.hide
           item = [option.usage(padding)]
