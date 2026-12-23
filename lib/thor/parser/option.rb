@@ -81,19 +81,17 @@ class Thor
     end
 
     def usage(padding = 0)
-      sample = if banner && !banner.to_s.empty?
-        "#{switch_name}=#{banner}".dup
-      else
-        switch_name
-      end
-
-      sample = "[#{sample}]".dup unless required?
+      long_aliases = aliases.select { |name| name.start_with?("--") }
+      sample = (long_aliases + [switch_name]).map do |name|
+        name = "#{name}=#{banner}" if banner && !banner.to_s.empty?
+        required? ? name : "[#{name}]"
+      end.join(", ")
 
       if boolean? && name != "force" && !name.match(/\A(no|skip)[\-_]/)
         sample << ", [#{dasherize('no-' + human_name)}], [#{dasherize('skip-' + human_name)}]"
       end
 
-      aliases_for_usage.ljust(padding) + sample
+      short_aliases_for_usage.ljust(padding) + sample
     end
 
     def aliases_for_usage
@@ -102,6 +100,13 @@ class Thor
       else
         "#{aliases.join(', ')}, "
       end
+    end
+
+    def short_aliases_for_usage
+      short_aliases = aliases.reject { |name| name.start_with?("--") }
+      return aliases_for_usage if short_aliases.size == aliases.size
+
+      short_aliases.empty? ? "" : "#{short_aliases.join(', ')}, "
     end
 
     def show_default?

@@ -623,6 +623,41 @@ do some fooing
 END
       end
 
+      it "aligns option names when short and long aliases are mixed" do
+        klass = Class.new(Thor) do
+          desc "go", "Do some stuff"
+          option "verbose", desc: "verbose logging", aliases: %w(-v), type: :boolean
+          option "debug", desc: "debug mode", type: :boolean
+          option "post-to-github", desc: "post to a GitHub repository", aliases: %w(-p --post-to-gh), banner: "USERNAME"
+          def go
+          end
+        end
+
+        output = capture(:stdout) { klass.command_help(shell, "go") }
+        expect(output).to match(/^  -v, \[--verbose\], \[--no-verbose\], \[--skip-verbose\]/)
+        expect(output).to match(/^      \[--debug\], \[--no-debug\], \[--skip-debug\]/)
+        expect(output).to match(/^  -p, \[--post-to-gh=USERNAME\], \[--post-to-github=USERNAME\]/)
+      end
+
+      it "supports an existing no-argument aliases_for_usage override" do
+        klass = Class.new(Thor) do
+          desc "go", "Do some stuff"
+          option :foo, aliases: "-f"
+          option :bar
+          def go
+          end
+        end
+        custom_option = klass.commands["go"].options[:foo]
+        def custom_option.aliases_for_usage
+          "custom, "
+        end
+
+        expect(custom_option.usage).to eq("custom, [--foo=FOO]")
+        output = capture(:stdout) { klass.command_help(shell, "go") }
+        expect(output).to match(/^  custom, \[--foo=FOO\]/)
+        expect(output).to match(/^          \[--bar=BAR\]/)
+      end
+
       it "provides full help info when talking about a specific command with multiple usages" do
         expect(capture(:stdout) { MyScript.command_help(shell, "baz") }).to eq(<<-END)
 Usage:

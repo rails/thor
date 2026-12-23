@@ -267,6 +267,14 @@ describe Thor::Option do
         expect(parse([:foo, "-f", "-b"], :boolean).usage).to eq("-f, -b, [--foo], [--no-foo], [--skip-foo]")
       end
 
+      it "shows the required argument on long aliases" do
+        expect(parse([:foo, "-f", "--bar"], :required).usage).to eq("-f, --bar=FOO, --foo=FOO")
+      end
+
+      it "shows long boolean aliases without negating them" do
+        expect(parse([:foo, "--bar"], :boolean).usage).to eq("[--bar], [--foo], [--no-foo], [--skip-foo]")
+      end
+
       it "normalizes the aliases" do
         expect(parse([:foo, :f, "-b"], :required).usage).to eq("-f, -b, --foo=FOO")
       end
