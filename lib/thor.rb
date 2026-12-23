@@ -37,7 +37,9 @@ class Thor
     def register(klass, subcommand_name, usage, description, options = {})
       if klass <= Thor::Group
         desc usage, description, options
-        define_method(subcommand_name) { |*args| invoke(klass, args) }
+        define_method(subcommand_name) { |*args| invoke(klass, args) }.tap do |name|
+          commands[name.to_s]&.registered_group = klass
+        end
       else
         desc usage, description, options
         subcommand subcommand_name, klass
@@ -333,7 +335,7 @@ class Thor
       shell.say "Usage:"
       shell.say "  #{banner(command).split("\n").join("\n  ")}"
       shell.say
-      class_options_help(shell, nil => command.options.values)
+      class_options_help(shell, command.options_for_help(class_options))
       print_exclusive_options(shell, command)
       print_at_least_one_required_options(shell, command)
       print_requirements(shell, command)

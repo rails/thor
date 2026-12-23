@@ -44,6 +44,7 @@ class ClassOptionGroupPlugin < Thor::Group
   class_option :who,
                type: :string,
                aliases: "-w",
+               group: "animals",
                default: "zebra"
 end
 
@@ -222,6 +223,24 @@ describe ".register-ing a Thor::Group subclass" do
 end
 
 describe ".register-ing a Thor::Group subclass with class options" do
+  it "shows inherited group options in help for the registered command" do
+    output = capture(:stdout) { BoringVendorProvidedCLI.start(%w(help zoo)) }
+    expect(output).to include("Animals options:", "-w, [--who=WHO]", "# Default: zebra", "Shows a provided animal")
+  end
+
+  it "shows a parent option only once when the group declares the same option" do
+    cli = stub_const("ZooCLI", Class.new(BoringVendorProvidedCLI))
+    cli.class_option "who", type: :string, desc: "Name of the animal"
+    output = capture(:stdout) { cli.start(%w(help zoo)) }
+    expect(output.scan("--who=WHO").size).to eq(1)
+    expect(output).to include("Name of the animal")
+  end
+
+  it "keeps the group's options out of unrelated commands" do
+    output = capture(:stdout) { BoringVendorProvidedCLI.start(%w(help boring)) }
+    expect(output).not_to include("--who")
+  end
+
   it "works w/o command options" do
     group_output = capture(:stdout) { BoringVendorProvidedCLI.start(%w(zoo)) }
     expect(group_output).to match(/zebra/)
