@@ -42,6 +42,17 @@ class Thor
     # Notice that it does not check if all required arguments were supplied.
     # It should be done by the parser.
     #
+    # When constructing a Thor instance directly, supply required class options
+    # in the options hash. They are checked during initialization, before you
+    # can invoke a command. For example, if BuildScript declares a required
+    # class option +file_path+ and a command +render+, test the command with:
+    #
+    #   BuildScript.new([], file_path: "page.md").render
+    #
+    # To test command-line parsing as well, use:
+    #
+    #   BuildScript.start(["render", "--file-path", "page.md"])
+    #
     # ==== Parameters
     # args<Array[Object]>:: An array of objects. The objects are applied to their
     #                       respective accessors declared with <tt>argument</tt>.
