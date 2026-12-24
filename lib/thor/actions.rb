@@ -234,6 +234,18 @@ class Thor
 
     # Executes a command returning the contents of the command.
     #
+    # Unlike the multiple-argument form of Kernel#system, +run+ takes a single
+    # command string. For POSIX shells, use Shellwords.join to quote separate
+    # trusted arguments containing spaces, quotes, or newlines. For example:
+    #
+    #   require "shellwords"
+    #   text = "first line\nsecond line with 'quotes'"
+    #   command = Shellwords.join(["printf", "%s", text])
+    #   run(command, capture: true, verbose: false) # => text
+    #
+    # This quoting is specific to POSIX shells, not Windows command shells.
+    # Like other Thor actions, +run+ should not receive application user input.
+    #
     # ==== Parameters
     # command<String>:: the command to be executed.
     # config<Hash>:: give :verbose => false to not log the status, :capture => true to hide to output. Specify :with
