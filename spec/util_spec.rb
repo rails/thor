@@ -38,6 +38,10 @@ describe Thor::Util do
       expect(Thor::Util.namespace_from_thor_class("FooBar::BarBaz::BazBoom")).to eq("foo_bar:bar_baz:baz_boom")
     end
 
+    it "downcases an all-caps parent without splitting its letters" do
+      expect(Thor::Util.namespace_from_thor_class("ABC::InitializerGenerator")).to eq("abc:initializer_generator")
+    end
+
     it "accepts class and module objects" do
       expect(Thor::Util.namespace_from_thor_class(Thor::CoreExt::HashWithIndifferentAccess)).to eq("thor:core_ext:hash_with_indifferent_access")
       expect(Thor::Util.namespace_from_thor_class(Thor::Util)).to eq("thor:util")
@@ -53,6 +57,11 @@ describe Thor::Util do
       list = Thor::Util.namespaces_in_content("class Foo; class Bar < Thor; end; end; class Baz; class Bat; end; end")
       expect(list).to include("foo:bar")
       expect(list).not_to include("bar:bat")
+    end
+
+    it "keeps all-caps components together in a sandboxed group namespace" do
+      list = Thor::Util.namespaces_in_content("module MyApp; module ABC; class CLI < Thor::Group; end; end; end")
+      expect(list).to include("my_app:abc:cli")
     end
 
     it "doesn't put the newly-defined constants in the enclosing namespace" do

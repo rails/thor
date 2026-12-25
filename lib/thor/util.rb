@@ -28,7 +28,10 @@ class Thor
 
       # Receives a constant and converts it to a Thor namespace. Since Thor
       # commands can be added to a sandbox, this method is also responsible for
-      # removing the sandbox namespace.
+      # removing the sandbox namespace. All-caps components are downcased as
+      # a unit, so ABC::InitializerGenerator becomes abc:initializer_generator.
+      # To keep an older spelling, set the namespace explicitly with
+      # <tt>namespace "a_b_c:initializer_generator"</tt>.
       #
       # This method should not be used in general because it's used to deal with
       # older versions of Thor. On current versions, if you need to get the
@@ -42,8 +45,7 @@ class Thor
       #
       def namespace_from_thor_class(constant)
         constant = constant.to_s.gsub(/^Thor::Sandbox::/, "")
-        constant = snake_case(constant).squeeze(":")
-        constant
+        constant.split("::").map { |part| snake_case(part) }.join(":")
       end
 
       # Given the contents, evaluate it inside the sandbox and returns the
