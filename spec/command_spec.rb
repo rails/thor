@@ -101,5 +101,140 @@ describe Thor::Command do
 
       expect(command.run(klass.new)).to eq("can_has")
     end
+
+    it "handles NoMethodError raised when method_missing calls super" do
+      klass = Class.new do
+        def self.handle_no_command_error(name)
+          name
+        end
+
+        def initialize
+          @state = :ready
+        end
+
+        def method_missing(meth, *args)
+          super
+        end
+
+        def respond_to_missing?(meth, include_private = false)
+          super
+        end
+      end
+
+      expect(command.run(klass.new)).to eq("can_has")
+    end
+
+    it "handles NoMethodError from method_missing after a bare NameError on the same thread" do
+      klass = Class.new do
+        def self.handle_no_command_error(name)
+          name
+        end
+
+        def method_missing(meth, *args)
+          super
+        end
+
+        def respond_to_missing?(meth, include_private = false)
+          super
+        end
+      end
+
+      expect { undefined_local_variable_or_method }.to raise_error(NameError)
+      expect(command.run(klass.new)).to eq("can_has")
+    end
+
+    it "re-raises NoMethodError from method_missing when debugging is enabled" do
+      klass = Class.new do
+        def self.debugging
+          true
+        end
+
+        def self.handle_no_command_error(name)
+          name
+        end
+
+        def method_missing(meth, *args)
+          super
+        end
+
+        def respond_to_missing?(meth, include_private = false)
+          super
+        end
+      end
+
+      expect { command.run(klass.new) }.to raise_error(NoMethodError)
+    end
+
+    it "re-raises NoMethodError raised for another method inside method_missing" do
+      klass = Class.new do
+        def self.handle_no_command_error(name)
+          name
+        end
+
+        def method_missing(meth, *args)
+          if meth == :can_has
+            self.other_missing_method
+          else
+            super
+          end
+        end
+
+        def respond_to_missing?(meth, include_private = false)
+          super
+        end
+      end
+
+      expect { command.run(klass.new) }.to raise_error(NoMethodError)
+    end
+
+    it "re-raises NoMethodError raised on another receiver inside method_missing" do
+      klass = Class.new do
+        def self.handle_no_command_error(name)
+          name
+        end
+
+        def method_missing(meth, *args)
+          Object.new.public_send(meth, *args)
+        end
+
+        def respond_to_missing?(meth, include_private = false)
+          super
+        end
+      end
+
+      expect { command.run(klass.new) }.to raise_error(NoMethodError)
+    end
+
+    it "re-raises NoMethodError raised without a receiver inside method_missing" do
+      klass = Class.new do
+        def self.handle_no_command_error(name)
+          name
+        end
+
+        def method_missing(meth, *_args)
+          raise NoMethodError.new("custom error", meth)
+        end
+
+        def respond_to_missing?(meth, include_private = false)
+          super
+        end
+      end
+
+      expect { command.run(klass.new) }.to raise_error(NoMethodError, "custom error")
+    end
+
+    it "re-raises NoMethodError when a public command calls super with no superclass method" do
+      klass = Class.new do
+        def self.handle_no_command_error(name)
+          name
+        end
+
+        def can_has
+          super
+        end
+      end
+
+      expect { command.run(klass.new) }.to raise_error(NoMethodError)
+    end
   end
 end

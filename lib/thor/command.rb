@@ -28,7 +28,7 @@ class Thor
         arity = instance.method(name).arity
         instance.__send__(name, *args)
       elsif local_method?(instance, :method_missing)
-        instance.__send__(:method_missing, name.to_sym, *args)
+        instance.public_send(name.to_sym, *args)
       else
         instance.class.handle_no_command_error(name)
       end
@@ -133,8 +133,12 @@ class Thor
     end
 
     def handle_no_method_error?(instance, error, caller)
-      not_debugging?(instance) &&
-        error.message =~ /^undefined method `#{name}' for #{Regexp.escape(instance.to_s)}$/
+      return false unless not_debugging?(instance) && !public_method?(instance)
+      return false unless !error.name.nil? && error.name.to_s == name
+
+      error.receiver.equal?(instance)
+    rescue ArgumentError
+      false
     end
   end
   Task = Command

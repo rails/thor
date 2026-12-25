@@ -497,6 +497,10 @@ Usage: "thor scripts:arities:multiple_usages ARG --foo"
       expect(MyScript.start(%w(unk hello))).to eq([:unk, %w(hello)])
     end
 
+    it "reports unknown command when method_missing calls super" do
+      expect(capture(:stderr) { MyScript.start(%w(boom!)) }.strip).to eq('Could not find command "boom!" in "my_script" namespace.')
+    end
+
     it "does not call a private method no matter what" do
       expect(capture(:stderr) { MyScript.start(%w(what)) }.strip).to eq('Could not find command "what" in "my_script" namespace.')
     end
