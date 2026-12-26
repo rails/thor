@@ -246,6 +246,16 @@ describe Thor::Shell::Basic do
     context "without indentation" do
       subject(:wrap_text) { described_class.new.print_wrapped(message) }
 
+      it "wraps each explicitly separated line using the full available width" do
+        allow(ENV).to receive(:[]).with("THOR_COLUMNS").and_return(20)
+        text = "Data file types:\n\005Archive file types: zip"
+        expect { shell.print_wrapped(text) }.to output("Data file types:\nArchive file types:\nzip\n").to_stdout
+      end
+
+      it "recognizes a forced line break inside the first word" do
+        expect { shell.print_wrapped("one\005two three") }.to output("one\ntwo three\n").to_stdout
+      end
+
       let(:expected_output) do
         "Creates a back-up of the given folder by compressing it in a .tar.gz file and\n"\
         "then uploading it to the configured Amazon S3 Bucket.\n\n"\
