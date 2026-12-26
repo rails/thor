@@ -9,27 +9,30 @@ class Thor
         paras = message.split("\n\n")
 
         paras.map! do |unwrapped|
-          words = unwrapped.split(" ")
-          counter = words.first.length
-          words.inject do |memo, word|
-            word = word.gsub(/\n\005/, "\n").gsub(/\005/, "\n")
-            counter = 0 if word.include? "\n"
-            if (counter + word.length + 1) < width
-              memo = "#{memo} #{word}"
-              counter += (word.length + 1)
-            else
-              memo = "#{memo}\n#{word}"
-              counter = word.length
-            end
-            memo
-          end
-        end.compact!
+          unwrapped.split("\005", -1).map { |line| wrap_line(line, width) }.join("\n")
+        end
 
         paras.each do |para|
           para.split("\n").each do |line|
             stdout.puts line.insert(0, " " * @indent)
           end
           stdout.puts unless para == paras.last
+        end
+      end
+
+    private
+
+      def wrap_line(line, width)
+        words = line.split(" ")
+        counter = words.first.to_s.length
+        words.inject do |memo, word|
+          if (counter + word.length + 1) < width
+            counter += word.length + 1
+            "#{memo} #{word}"
+          else
+            counter = word.length
+            "#{memo}\n#{word}"
+          end
         end
       end
     end
