@@ -183,7 +183,8 @@ class Thor
       end
 
       # Prints a long string, word-wrapping the text to the current width of the
-      # terminal display. Ideal for printing heredocs.
+      # terminal display. Ideal for printing heredocs. Use +\005+ to force
+      # a line break without starting a new paragraph.
       #
       # ==== Parameters
       # String
