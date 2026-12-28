@@ -282,7 +282,7 @@ describe Thor::Actions do
   describe "#run" do
     describe "when not pretending" do
       before do
-        expect(runner).to receive(:system).with("ls")
+        expect(runner).to receive(:system).with("ls").and_return(true)
       end
 
       it "executes the command given" do
@@ -354,12 +354,29 @@ describe Thor::Actions do
         expect { action :run, "false", abort_on_failure: false }.not_to raise_error
       end
     end
+
+    context "when a command fails without aborting" do
+      it "prints failed status and records the command in failed_commands" do
+        runner = MyCounter.new([1], {}, destination_root: destination_root)
+        output = capture(:stdout) { runner.run("false", abort_on_failure: false) }
+
+        expect(output).to match(/failed\s+false\n/)
+        expect(runner.failed_commands).to eq(["false"])
+      end
+
+      it "records failed commands when capturing output" do
+        runner = MyCounter.new([1], {}, destination_root: destination_root)
+        capture(:stdout) { runner.run("false", abort_on_failure: false, capture: true) }
+
+        expect(runner.failed_commands).to eq(["false"])
+      end
+    end
   end
 
   describe "#run_ruby_script" do
     before do
       allow(Thor::Util).to receive(:ruby_command).and_return("/opt/jruby")
-      expect(runner).to receive(:system).with("/opt/jruby script.rb")
+      expect(runner).to receive(:system).with("/opt/jruby script.rb").and_return(true)
     end
 
     it "executes the ruby script" do
@@ -395,7 +412,7 @@ describe Thor::Actions do
     end
 
     it "logs status" do
-      expect(runner).to receive(:system).with("thor list")
+      expect(runner).to receive(:system).with("thor list").and_return(true)
       expect(action(:thor, :list)).to eq("         run  thor list from \".\"\n")
     end
 

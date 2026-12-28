@@ -9,6 +9,9 @@ class Thor
   module Actions
     attr_accessor :behavior
 
+    # Commands passed to {#run} that failed without aborting the task.
+    attr_reader :failed_commands
+
     def self.included(base) #:nodoc:
       super(base)
       base.extend ClassMethods
@@ -82,6 +85,7 @@ class Thor
 
       super
       self.destination_root = config[:destination_root]
+      @failed_commands = []
     end
 
     # Wraps an action object and call it accordingly to the thor class behavior.
@@ -271,7 +275,15 @@ class Thor
         success = result
       end
 
-      abort if !success && config.fetch(:abort_on_failure, self.class.exit_on_failure?)
+      if !success
+        abort_on_failure = config.fetch(:abort_on_failure, self.class.exit_on_failure?)
+        unless abort_on_failure
+          verbose = config.fetch(:verbose, true)
+          say_status(:failed, command, :red) unless verbose == false
+          failed_commands << command.to_s
+        end
+        abort if abort_on_failure
+      end
 
       result
     end
