@@ -65,8 +65,12 @@ class Thor
         :boolean
       when Numeric
         :numeric
-      when Hash, Array, String
-        value.class.name.downcase.to_sym
+      when Hash
+        :hash
+      when Array
+        :array
+      when String
+        :string
       end
 
       new(name.to_s, required: required, type: type, default: default, aliases: aliases)
@@ -138,8 +142,12 @@ class Thor
         :numeric
       when Symbol
         :string
-      when Hash, Array, String
-        @default.class.name.downcase.to_sym
+      when Hash
+        :hash
+      when Array
+        :array
+      when String
+        :string
       end
 
       expected_type = (@repeatable && @type != :hash) ? :array : @type

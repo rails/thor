@@ -114,6 +114,26 @@ describe Thor::Option do
     end
   end
 
+  describe "default values that are subclasses of supported types" do
+    [
+      [:hash, Thor::CoreExt::HashWithIndifferentAccess.new("a" => "b")],
+      [:array, Class.new(Array).new([1, 2])],
+      [:string, Class.new(String).new("bar")]
+    ].each do |type, value|
+      it "infers :#{type} from a subclass" do
+        parsed = parse(:foo, value)
+        expect(parsed.type).to eq(type)
+        expect(parsed.default).to equal(value)
+      end
+
+      it "accepts the subclass as an explicit :#{type} default" do
+        expect do
+          Thor::Option.new("foo", type: type, default: value, check_default_type: true)
+        end.not_to raise_error
+      end
+    end
+  end
+
   it "returns the switch name" do
     expect(option("foo").switch_name).to eq("--foo")
     expect(option("--foo").switch_name).to eq("--foo")
